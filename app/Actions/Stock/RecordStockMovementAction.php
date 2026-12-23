@@ -6,7 +6,7 @@ namespace Modules\Warehouse\Actions\Stock;
 
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
-use Modules\Warehouse\Enums\StockMovementKind;
+use Modules\Warehouse\Enums\StockMovementKindEnum;
 use Modules\Warehouse\Models\StockLedgerEntry;
 
 /**
@@ -22,7 +22,7 @@ final class RecordStockMovementAction
 {
     public function execute(
         int $articleId,
-        StockMovementKind $kind,
+        StockMovementKindEnum $kind,
         float $quantity,
         ?int $fromLocationId = null,
         ?int $toLocationId = null,
@@ -31,13 +31,13 @@ final class RecordStockMovementAction
         ?int $createdByUserId = null,
         ?string $note = null,
     ): StockLedgerEntry {
-        if ($kind !== StockMovementKind::Adjustment && $quantity <= 0) {
+        if ($kind !== StockMovementKindEnum::Adjustment && $quantity <= 0) {
             throw new InvalidArgumentException('La quantita deve essere maggiore di zero.');
         }
-        if ($kind === StockMovementKind::Transfer && ($fromLocationId === null || $toLocationId === null)) {
+        if ($kind === StockMovementKindEnum::Transfer && ($fromLocationId === null || $toLocationId === null)) {
             throw new InvalidArgumentException('Un trasferimento vuole posizione di partenza e di arrivo.');
         }
-        if ($kind === StockMovementKind::Issue && $fromLocationId === null && $vehicleId === null) {
+        if ($kind === StockMovementKindEnum::Issue && $fromLocationId === null && $vehicleId === null) {
             throw new InvalidArgumentException('Lo scarico vuole la posizione o il furgone da cui esce il materiale.');
         }
 
@@ -69,7 +69,7 @@ final class RecordStockMovementAction
     ): StockLedgerEntry {
         return $this->execute(
             articleId: $articleId,
-            kind: StockMovementKind::Issue,
+            kind: StockMovementKindEnum::Issue,
             quantity: $quantity,
             fromLocationId: $fromLocationId,
             vehicleId: $vehicleId,

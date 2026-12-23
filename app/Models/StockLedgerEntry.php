@@ -8,7 +8,7 @@ use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Warehouse\Enums\StockMovementKind;
+use Modules\Warehouse\Enums\StockMovementKindEnum;
 
 /**
  * Riga del registro movimenti: solo inserimento (append-only), mai
@@ -24,7 +24,7 @@ use Modules\Warehouse\Enums\StockMovementKind;
  *
  * @property int $id
  * @property int $article_id
- * @property StockMovementKind $kind
+ * @property StockMovementKindEnum $kind
  * @property string $quantity
  * @property int|null $from_location_id
  * @property int|null $to_location_id
@@ -44,7 +44,7 @@ final class StockLedgerEntry extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['kind' => StockMovementKind::class, 'occurred_at' => 'datetime'];
+        return ['kind' => StockMovementKindEnum::class, 'occurred_at' => 'datetime'];
     }
 
     protected static function booted(): void
@@ -67,7 +67,7 @@ final class StockLedgerEntry extends Model
     public function signedQuantity(?int $locationId = null): float
     {
         $quantity = (float) $this->quantity;
-        if ($this->kind === StockMovementKind::Adjustment) {
+        if ($this->kind === StockMovementKindEnum::Adjustment) {
             // Correzione: la quantita' porta gia' il segno.
             return $locationId === null || $this->to_location_id === $locationId ? $quantity : 0.0;
         }

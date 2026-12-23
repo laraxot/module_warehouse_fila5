@@ -18,9 +18,13 @@ riferito da Marco il 2026-12-23. Adattato ai confini Laraxot.
 - Posizione-furgone: `vehicle_id` sulla posizione magazzino e sulle
   righe ledger; il mezzo resta nel modulo **Vehicle**, qui il suo
   contenuto. In iTER7 `warehouses.vehicle_id` faceva lo stesso.
-- Tipi movimento: codici inglesi stabili (`load/issue/transfer/
-  return/adjustment`), etichette italiane in `lang/it/stock.php`;
-  in sorgente erano enum DB in italiano.
+- Tipi movimento: `StockMovementKindEnum` (prototipo Laraxot:
+  `HasColor/HasIcon/HasLabel` + `Modules\Xot\Traits\EnumTrait`),
+  codici inglesi stabili (`load/issue/transfer/return/adjustment`),
+  label/colore/icona/descrizione in
+  `lang/{it,en}/stock_movement_kind_enum.php`
+  (`warehouse::stock_movement_kind_enum.values.<valore>.*`), mai
+  hardcoded; in sorgente erano enum DB in italiano.
 
 ## Dipendenza Labeling: dichiarata, non inventata
 

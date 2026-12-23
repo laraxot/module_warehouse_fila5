@@ -13,13 +13,6 @@ return [
     'depot' => 'Deposito',
     'van' => 'Furgone',
     'site' => 'Cantiere',
-    'kinds' => [
-        'load' => 'Carico',
-        'issue' => 'Scarico su commessa',
-        'transfer' => 'Sposta',
-        'return' => 'Reso',
-        'adjustment' => 'Correzione',
-    ],
     'fields' => [
         'code' => 'Codice',
         'name' => 'Nome',
