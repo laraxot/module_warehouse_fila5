@@ -28,7 +28,9 @@ class GetAreaLoadKgAction
 
     public function execute(Area $area, bool $lockingRead = false): float
     {
-        if (! $lockingRead && ($preloaded = $area->preloadedLoadKg()) !== null) {
+        // Il carico precalcolato da withLoadKg() vale solo per le letture senza lock.
+        $preloaded = $lockingRead ? null : $area->preloadedLoadKg();
+        if ($preloaded !== null) {
             return $preloaded;
         }
 

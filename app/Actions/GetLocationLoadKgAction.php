@@ -27,7 +27,9 @@ class GetLocationLoadKgAction
 
     public function execute(Location $location, bool $lockingRead = false): float
     {
-        if (! $lockingRead && ($preloaded = $location->preloadedLoadKg()) !== null) {
+        // Il carico precalcolato da withLoadKg() vale solo per le letture senza lock.
+        $preloaded = $lockingRead ? null : $location->preloadedLoadKg();
+        if ($preloaded !== null) {
             return $preloaded;
         }
 
