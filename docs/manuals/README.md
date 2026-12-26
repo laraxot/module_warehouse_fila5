@@ -15,10 +15,13 @@ dichiarata nel modulo: `WarehouseResource`, `AreaResource`,
   in prototipo Laraxot (`HasColor`/`HasIcon`/`HasLabel` + `EnumTrait`,
   traduzioni it/en) — commit remoti del 23 dicembre 2026, HEAD
   `2066264` letto il 25 dicembre 2026.
-- **Da decidere**: `module.json` richiede Xot e **Labeling**, ma
-  Labeling non è tra i moduli montati in base_fabrino_fila5. Finché
-  non si decide (montare Labeling o rendere la dipendenza opzionale),
-  etichette e scansione `/l/{code}` in Fabrino non sono promesse.
+- **Dipendenza esterna dichiarata**: `module.json` richiede Xot e
+  **Labeling**, ma Labeling non è tra i 19 moduli montati in
+  base_fabrino_fila5 e non entra in silenzio: o entra con ADR, o la
+  dipendenza diventa opzionale a monte. Finché non succede,
+  etichette e scansione `/l/{code}` in Fabrino non sono promesse e
+  il guard `scripts/check-module-wiring.php` della base la segnala
+  come avviso dichiarato, non come errore nascosto.
 - **Non verificato in questa passata**: branch di default del repo
   (il README dichiara branch di lavoro `dev`) e contenuto remoto
   oltre HEAD/manuali, per limite di richieste GitHub (429). Da

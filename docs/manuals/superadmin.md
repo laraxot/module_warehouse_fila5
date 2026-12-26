@@ -24,16 +24,16 @@ Codice e configurazione della base, non interfaccia utente finale.
   implementa `HasColor`, `HasIcon`, `HasLabel` con `EnumTrait`;
   label/colore/icona nelle traduzioni, mai `match` hardcoded.
 - Verificare che Labeling sia montato se servono etichette e
-  scansione `/l/{code}`.
+  scansione `/l/{code}`: in Fabrino non è montato (dichiarato).
 
 ## Stato e decisioni aperte
 
-- **Errore noto / decisione aperta**: `module.json` richiede
-  `Labeling`, che non è tra i moduli montati in base_fabrino_fila5.
-  Decidere: Labeling entra nella base Fabrino, oppure la dipendenza
-  diventa opzionale (etichette/scansione come funzione aggiuntiva).
-  Finché non è deciso, il bootstrap Fabrino deve dichiararlo e i
-  manuali non promettono la scansione.
+- **Dipendenza esterna dichiarata**: `module.json` richiede
+  `Labeling`, che non è tra i 19 moduli montati in
+  base_fabrino_fila5. Labeling entra solo con ADR, oppure la
+  dipendenza diventa opzionale a monte (etichette/scansione come
+  funzione aggiuntiva). Finché non succede, il guard wiring della
+  base la segnala e i manuali non promettono la scansione.
 - Branch di lavoro dichiarato `dev`; branch di default del repo non
   riverificato in questa passata (limite GitHub 429): verificare
   prima del push di questi manuali.
