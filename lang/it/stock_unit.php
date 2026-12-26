@@ -79,6 +79,9 @@ return [
         'in_stock' => [
             'label' => 'Solo in giacenza',
         ],
+        'area_type' => [
+            'label' => 'Tipo di area',
+        ],
         'id' => [
             'label' => 'ID',
         ],

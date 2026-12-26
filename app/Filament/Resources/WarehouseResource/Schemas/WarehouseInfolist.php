@@ -22,8 +22,8 @@ class WarehouseInfolist extends XotBaseResourceInfolist
             'code' => TextEntry::make('code'),
             'name' => TextEntry::make('name'),
             'description' => TextEntry::make('description')->columnSpanFull(),
-            'map_width_m' => TextEntry::make('map_width_m')->numeric(2),
-            'map_height_m' => TextEntry::make('map_height_m')->numeric(2),
+            'map_width_m' => TextEntry::make('map_width_m')->numeric(maxDecimalPlaces: 2),
+            'map_height_m' => TextEntry::make('map_height_m')->numeric(maxDecimalPlaces: 2),
             'is_active' => IconEntry::make('is_active')->boolean(),
             'map' => SpatieMediaLibraryImageEntry::make('map')->collection(Warehouse::MAP_COLLECTION)->columnSpanFull(),
         ];

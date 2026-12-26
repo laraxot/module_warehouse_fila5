@@ -17,7 +17,7 @@ return [
     ],
     'svg' => [
         'aria_label' => 'Floor plan with areas and locations',
-        'area_title' => ':code — :name: :load / :max kg (:pct%), :units units',
+        'area_title' => ':code — :name: :load / :max kg (:pct), :units units',
         'location_title' => ':code: :load kg',
     ],
     'units' => [

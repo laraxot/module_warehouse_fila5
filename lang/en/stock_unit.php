@@ -79,6 +79,9 @@ return [
         'in_stock' => [
             'label' => 'In stock only',
         ],
+        'area_type' => [
+            'label' => 'Area type',
+        ],
         'id' => [
             'label' => 'ID',
         ],

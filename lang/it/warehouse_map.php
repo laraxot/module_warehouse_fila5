@@ -17,7 +17,7 @@ return [
     ],
     'svg' => [
         'aria_label' => 'Planimetria con aree e posizioni',
-        'area_title' => ':code — :name: :load / :max kg (:pct%), :units unità',
+        'area_title' => ':code — :name: :load / :max kg (:pct), :units unità',
         'location_title' => ':code: :load kg',
     ],
     'units' => [

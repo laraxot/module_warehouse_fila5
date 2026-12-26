@@ -11,9 +11,11 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Labeling\Filament\Actions\PrintLabelTableAction;
+use Modules\Warehouse\Enums\AreaTypeEnum;
 use Modules\Warehouse\Enums\ContainerTypeEnum;
 use Modules\Warehouse\Enums\StockUnitStatusEnum;
 use Modules\Warehouse\Models\StockUnit;
+use Modules\Xot\Actions\Number\FormatNumberAction;
 use Modules\Xot\Filament\Resources\Tables\XotBaseResourceTable;
 
 class StockUnitsTable extends XotBaseResourceTable
@@ -29,7 +31,7 @@ class StockUnitsTable extends XotBaseResourceTable
             'container_type' => TextColumn::make('container_type')->badge(),
             'warehouse.code' => TextColumn::make('warehouse.code')->sortable()->toggleable(),
             'location.code' => TextColumn::make('location.code')->searchable()->sortable(),
-            'net_weight_kg' => TextColumn::make('net_weight_kg')->numeric(3)->sortable(),
+            'net_weight_kg' => TextColumn::make('net_weight_kg')->numeric(maxDecimalPlaces: FormatNumberAction::KG_MAX_DECIMALS)->sortable(),
             'subject_type' => TextColumn::make('subject_type')
                 ->formatStateUsing(static fn (?string $state): string => $state === null ? '' : class_basename($state))
                 ->toggleable(isToggledHiddenByDefault: true),
@@ -44,13 +46,23 @@ class StockUnitsTable extends XotBaseResourceTable
             'container_type' => SelectFilter::make('container_type')->options(ContainerTypeEnum::class)->multiple(),
             'warehouse_id' => SelectFilter::make('warehouse_id')->relationship('warehouse', 'name'),
             'location_id' => SelectFilter::make('location_id')->relationship('location', 'code')->searchable(),
+            'area_type' => SelectFilter::make('area_type')
+                ->options(AreaTypeEnum::class)
+                ->multiple()
+                ->query(static function (Builder $query, array $data): Builder {
+                    $types = array_values(array_filter(array_map(
+                        static fn (mixed $value): ?AreaTypeEnum => \is_string($value) ? AreaTypeEnum::tryFrom($value) : null,
+                        \is_array($data['values'] ?? null) ? $data['values'] : [],
+                    )));
+                    if ($types !== []) {
+                        StockUnit::constrainToAreaTypes($query, ...$types);
+                    }
+
+                    return $query;
+                }),
             'in_stock' => Filter::make('in_stock')
                 ->query(static function (Builder $query): Builder {
-                    $query->whereNotIn('status', [
-                        StockUnitStatusEnum::CONSUMED->value,
-                        StockUnitStatusEnum::SHIPPED->value,
-                        StockUnitStatusEnum::VOIDED->value,
-                    ]);
+                    StockUnit::constrainToInStock($query);
 
                     return $query;
                 })

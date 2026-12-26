@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Modules\Labeling\Contracts\LabelableContract;
 use Modules\Labeling\Models\Traits\HasIdentifiers;
+use Modules\Warehouse\Enums\AreaTypeEnum;
 use Modules\Warehouse\Enums\ContainerTypeEnum;
 use Modules\Warehouse\Enums\StockUnitStatusEnum;
 use Modules\Xot\Actions\Cast\SafeStringCastAction;
@@ -47,6 +48,7 @@ use Modules\Xot\Actions\Cast\SafeStringCastAction;
  * @property-read Collection<int, StockMovement> $movements
  *
  * @method static Builder<static> occupying()
+ * @method static Builder<static> inAreaType(AreaTypeEnum ...$types)
  */
 class StockUnit extends BaseModel implements LabelableContract
 {
@@ -194,6 +196,43 @@ class StockUnit extends BaseModel implements LabelableContract
         $query
             ->whereNotNull('location_id')
             ->whereIn('status', array_map(static fn (StockUnitStatusEnum $status): string => $status->value, StockUnitStatusEnum::occupying()));
+    }
+
+    /**
+     * Unità in una posizione che appartiene a un'area dei tipi indicati (es. quarantena).
+     *
+     * @param  Builder<StockUnit>  $query
+     */
+    public function scopeInAreaType(Builder $query, AreaTypeEnum ...$types): void
+    {
+        self::constrainToAreaTypes($query, ...$types);
+    }
+
+    /**
+     * Stesso vincolo dello scope `inAreaType`, per i filtri delle tabelle Filament.
+     *
+     * @param  Builder<*>  $query
+     */
+    public static function constrainToAreaTypes(Builder $query, AreaTypeEnum ...$types): void
+    {
+        $values = array_map(static fn (AreaTypeEnum $type): string => $type->value, $types);
+
+        $query->whereHas('location.area', static function (Builder $area) use ($values): void {
+            $area->whereIn('type', $values);
+        });
+    }
+
+    /**
+     * Unità che esistono ancora fisicamente (non consumate, spedite o annullate).
+     *
+     * @param  Builder<*>  $query
+     */
+    public static function constrainToInStock(Builder $query): void
+    {
+        $query->whereNotIn('status', array_map(
+            static fn (StockUnitStatusEnum $status): string => $status->value,
+            array_values(array_filter(StockUnitStatusEnum::cases(), static fn (StockUnitStatusEnum $status): bool => $status->isFinal())),
+        ));
     }
 
     /**

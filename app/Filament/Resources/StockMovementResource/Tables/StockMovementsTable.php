@@ -15,6 +15,7 @@ use Modules\Warehouse\Enums\MovementTypeEnum;
 use Modules\Warehouse\Filament\Resources\StockUnitResource;
 use Modules\Warehouse\Models\StockMovement;
 use Modules\Xot\Filament\Resources\Tables\XotBaseResourceTable;
+use Modules\Xot\Actions\Number\FormatNumberAction;
 
 class StockMovementsTable extends XotBaseResourceTable
 {
@@ -29,9 +30,9 @@ class StockMovementsTable extends XotBaseResourceTable
                 ->searchable()
                 ->url(static fn (StockMovement $record): string => StockUnitResource::getUrl('view', ['record' => $record->stock_unit_id])),
             'type' => TextColumn::make('type')->badge()->sortable(),
-            'quantity_kg' => TextColumn::make('quantity_kg')->numeric(3)->sortable(),
-            'weight_before_kg' => TextColumn::make('weight_before_kg')->numeric(3)->toggleable(),
-            'weight_after_kg' => TextColumn::make('weight_after_kg')->numeric(3)->toggleable(),
+            'quantity_kg' => TextColumn::make('quantity_kg')->numeric(maxDecimalPlaces: FormatNumberAction::KG_MAX_DECIMALS)->sortable(),
+            'weight_before_kg' => TextColumn::make('weight_before_kg')->numeric(maxDecimalPlaces: FormatNumberAction::KG_MAX_DECIMALS)->toggleable(),
+            'weight_after_kg' => TextColumn::make('weight_after_kg')->numeric(maxDecimalPlaces: FormatNumberAction::KG_MAX_DECIMALS)->toggleable(),
             'fromLocation.code' => TextColumn::make('fromLocation.code'),
             'toLocation.code' => TextColumn::make('toLocation.code'),
             'reference_type' => TextColumn::make('reference_type')

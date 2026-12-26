@@ -5,12 +5,16 @@
      * I colori di occupazione sono i colori Filament del pannello (var(--{colore}-500)),
      * così mappa, legenda e widget usano la stessa scala definita in occupancy_level_enum.php.
      * Il testo che arriva dai dati (codici, nomi) passa sempre da {{ }} (escape).
+     * Numeri nella lingua dell'utente (FormatNumberAction): carichi e portate in kg interi,
+     * peso delle singole unita' fino al grammo, percentuali con un decimale.
      */
     /** @var \Modules\Warehouse\Filament\Pages\WarehouseMapPage $this */
     $map = $this->getMap();
     $selectedArea = $this->getSelectedArea();
     $units = $this->getSelectedAreaUnits();
     $options = $this->getWarehouseOptions();
+    $number = app(\Modules\Xot\Actions\Number\FormatNumberAction::class);
+    $kgDecimals = \Modules\Xot\Actions\Number\FormatNumberAction::KG_MAX_DECIMALS;
     $fill = static fn (\Modules\Warehouse\Enums\OccupancyLevelEnum $level): string => 'var(--'.$level->getColor().'-500)';
 @endphp
 
@@ -84,14 +88,14 @@
                             <title>{{ __('warehouse::warehouse_map.svg.area_title', [
                                 'code' => $area->code,
                                 'name' => $area->name,
-                                'load' => \Illuminate\Support\Number::format($area->occupancy->loadKg, 0),
-                                'max' => $area->occupancy->maxKg === null ? '∞' : \Illuminate\Support\Number::format($area->occupancy->maxKg, 0),
-                                'pct' => $percentage === null ? '—' : \Illuminate\Support\Number::format($percentage, 1),
+                                'load' => $number->execute($area->occupancy->loadKg),
+                                'max' => $area->occupancy->maxKg === null ? '∞' : $number->execute($area->occupancy->maxKg),
+                                'pct' => $percentage === null ? '—' : $number->percentage($percentage),
                                 'units' => $area->unitsCount,
                             ]) }}</title>
                         </polygon>
                         <text class="wh-map-label" x="{{ $labelX }}" y="{{ $labelY }}" text-anchor="middle" dominant-baseline="middle" font-size="{{ $map->fontSize() }}">
-                            {{ $area->code }}@if ($percentage !== null) · {{ \Illuminate\Support\Number::format($percentage, 0) }}%@endif
+                            {{ $area->code }}@if ($percentage !== null) · {{ $number->percentage($percentage, 0) }}@endif
                         </text>
                     </g>
                 @endforeach
@@ -107,7 +111,7 @@
                     >
                         <title>{{ __('warehouse::warehouse_map.svg.location_title', [
                             'code' => $location->code,
-                            'load' => \Illuminate\Support\Number::format($location->occupancy->loadKg, 0),
+                            'load' => $number->execute($location->occupancy->loadKg),
                         ]) }}</title>
                     </circle>
                 @endforeach
@@ -158,14 +162,14 @@
                                 <td>
                                     <x-filament::badge :color="$unit->status->getColor()">{{ $unit->status->getLabel() }}</x-filament::badge>
                                 </td>
-                                <td class="num">{{ \Illuminate\Support\Number::format($unit->netWeightKg(), 3) }}</td>
+                                <td class="num">{{ $number->execute($unit->netWeightKg(), $kgDecimals) }}</td>
                             </tr>
                         @endforeach
                     </tbody>
                     <tfoot>
                         <tr>
                             <th colspan="4">{{ __('warehouse::warehouse_map.units.total', ['count' => $units->count()]) }}</th>
-                            <th class="num">{{ \Illuminate\Support\Number::format($units->sum(static fn ($unit): float => $unit->netWeightKg()), 3) }}</th>
+                            <th class="num">{{ $number->execute($units->sum(static fn ($unit): float => $unit->netWeightKg()), $kgDecimals) }}</th>
                         </tr>
                     </tfoot>
                 </table>

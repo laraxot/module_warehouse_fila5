@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 
+use function Safe\preg_match;
+
 /**
  * Mapping schema-aware fail-closed per gli adapter gateway Fabrino.
  *
@@ -24,7 +26,8 @@ trait MapsGatewaySchema
     /** @param list<string> $candidates */
     protected function column(string $modelClass, array $candidates): ?string
     {
-        if (! class_exists($modelClass)) {
+        // Solo modelli Eloquent: la tabella si chiede al modello, mai a una classe qualsiasi.
+        if (! is_a($modelClass, Model::class, true)) {
             return null;
         }
         $table = (new $modelClass)->getTable();
@@ -37,7 +40,6 @@ trait MapsGatewaySchema
         return null;
     }
 
-    /** @param list<string> $candidates */
     protected function tenantColumn(string $modelClass): ?string
     {
         return $this->column($modelClass, ['team_id', 'tenant_id', 'company_id']);
@@ -47,7 +49,9 @@ trait MapsGatewaySchema
      * Filtra per tenant; false se il modello non dichiara il tenant
      * (mai rispondere con dati di un'altra ditta).
      *
-     * @param  Builder<Model>  $query
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
      */
     protected function scopeTenant(Builder $query, string $modelClass, int $teamId): bool
     {

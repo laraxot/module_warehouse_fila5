@@ -18,6 +18,7 @@ use Modules\Warehouse\Actions\GetLocationLoadKgAction;
 use Modules\Warehouse\Models\Location;
 use Modules\Warehouse\Models\StockUnit;
 use Modules\Xot\Filament\Resources\Tables\XotBaseResourceTable;
+use Modules\Xot\Actions\Number\FormatNumberAction;
 
 class LocationsTable extends XotBaseResourceTable
 {
@@ -39,12 +40,12 @@ class LocationsTable extends XotBaseResourceTable
             'area.code' => TextColumn::make('area.code')->sortable()->searchable(),
             'code' => TextColumn::make('code')->searchable()->sortable(),
             'name' => TextColumn::make('name')->searchable()->toggleable(),
-            'x' => TextColumn::make('x')->numeric(2)->toggleable(isToggledHiddenByDefault: true),
-            'y' => TextColumn::make('y')->numeric(2)->toggleable(isToggledHiddenByDefault: true),
-            'max_weight_kg' => TextColumn::make('max_weight_kg')->numeric(3)->sortable(),
+            'x' => TextColumn::make('x')->numeric(maxDecimalPlaces: 2)->toggleable(isToggledHiddenByDefault: true),
+            'y' => TextColumn::make('y')->numeric(maxDecimalPlaces: 2)->toggleable(isToggledHiddenByDefault: true),
+            'max_weight_kg' => TextColumn::make('max_weight_kg')->numeric(maxDecimalPlaces: FormatNumberAction::KG_MAX_DECIMALS)->sortable(),
             'load_kg' => TextColumn::make('load_kg')
                 ->state(static fn (Location $record): float => app(GetLocationLoadKgAction::class)->execute($record))
-                ->numeric(3),
+                ->numeric(maxDecimalPlaces: FormatNumberAction::KG_MAX_DECIMALS),
             'stock_units_count' => TextColumn::make('stock_units_count')
                 ->counts(['stockUnits' => static function (Builder $query): void {
                     StockUnit::constrainToOccupying($query);

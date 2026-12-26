@@ -162,6 +162,12 @@ Una voce che non implementa il contratto lancia `InvalidPlacementGuardException`
   (`OccupancyLevelEnum`, colori Filament), i punti posizione, la legenda e la planimetria di sfondo;
   click su un'area → elenco delle unità presenti.
 - Widget `AreaOccupancyWidget`: occupazione per area (sulla mappa, filtrato sul magazzino scelto).
+- Filtro `area_type` della lista unità (`StockUnit::constrainToAreaTypes()`, scope `inAreaType`): con
+  `?filters[area_type][values][0]=quarantine&filters[in_stock][isActive]=1` la lista mostra le unità in
+  quarantena; la dashboard di Roosko ci porta dal conteggio «Unità in quarantena».
+- Numeri sempre nella lingua dell'utente con `Modules\Xot\Actions\Number\FormatNumberAction`: carichi e
+  portate in kg interi, peso delle singole unità fino al grammo senza zeri finali, percentuali con un
+  decimale. Colonne e voci Filament: `->numeric(maxDecimalPlaces: FormatNumberAction::KG_MAX_DECIMALS)`.
 
 Le Filament actions (`app/Filament/Actions`) chiamano solo le Actions di dominio. Etichette e icone
 dei bottoni stanno in `lang/{it,en}/stock_unit.php` (`actions.*`), i testi dei modali nel file lang

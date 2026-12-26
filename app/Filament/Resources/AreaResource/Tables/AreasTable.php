@@ -18,6 +18,7 @@ use Modules\Warehouse\Actions\GetAreaOccupancyAction;
 use Modules\Warehouse\Enums\AreaTypeEnum;
 use Modules\Warehouse\Models\Area;
 use Modules\Xot\Filament\Resources\Tables\XotBaseResourceTable;
+use Modules\Xot\Actions\Number\FormatNumberAction;
 
 class AreasTable extends XotBaseResourceTable
 {
@@ -39,13 +40,13 @@ class AreasTable extends XotBaseResourceTable
             'code' => TextColumn::make('code')->searchable()->sortable(),
             'name' => TextColumn::make('name')->searchable()->sortable(),
             'type' => TextColumn::make('type')->badge()->sortable(),
-            'max_weight_kg' => TextColumn::make('max_weight_kg')->numeric(3)->sortable(),
+            'max_weight_kg' => TextColumn::make('max_weight_kg')->numeric(maxDecimalPlaces: FormatNumberAction::KG_MAX_DECIMALS)->sortable(),
             'load_kg' => TextColumn::make('load_kg')
                 ->state(static fn (Area $record): float => app(GetAreaOccupancyAction::class)->execute($record)->loadKg)
-                ->numeric(3),
+                ->numeric(maxDecimalPlaces: FormatNumberAction::KG_MAX_DECIMALS),
             'occupancy_pct' => TextColumn::make('occupancy_pct')
                 ->state(static fn (Area $record): ?float => app(GetAreaOccupancyAction::class)->execute($record)->percentage())
-                ->numeric(1)
+                ->formatStateUsing(static fn (float|int|string $state): string => app(FormatNumberAction::class)->percentage($state))
                 ->badge()
                 ->color(static fn (Area $record): string => app(GetAreaOccupancyAction::class)->execute($record)->level()->getColor()),
             'locations_count' => TextColumn::make('locations_count')->counts('locations')->toggleable(),

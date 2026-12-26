@@ -8,6 +8,7 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Component;
 use Modules\Warehouse\Models\StockUnit;
 use Modules\Xot\Filament\Resources\Schemas\XotBaseResourceInfolist;
+use Modules\Xot\Actions\Number\FormatNumberAction;
 
 class StockUnitInfolist extends XotBaseResourceInfolist
 {
@@ -28,11 +29,11 @@ class StockUnitInfolist extends XotBaseResourceInfolist
             'warehouse.name' => TextEntry::make('warehouse.name'),
             'location.area.name' => TextEntry::make('location.area.name'),
             'location.code' => TextEntry::make('location.code'),
-            'net_weight_kg' => TextEntry::make('net_weight_kg')->numeric(3),
-            'tare_weight_kg' => TextEntry::make('tare_weight_kg')->numeric(3),
+            'net_weight_kg' => TextEntry::make('net_weight_kg')->numeric(maxDecimalPlaces: FormatNumberAction::KG_MAX_DECIMALS),
+            'tare_weight_kg' => TextEntry::make('tare_weight_kg')->numeric(maxDecimalPlaces: FormatNumberAction::KG_MAX_DECIMALS),
             'gross_weight_kg' => TextEntry::make('gross_weight_kg')
                 ->state(static fn (StockUnit $record): float => $record->grossWeightKg())
-                ->numeric(3),
+                ->numeric(maxDecimalPlaces: FormatNumberAction::KG_MAX_DECIMALS),
             'subject_type' => TextEntry::make('subject_type')
                 ->formatStateUsing(static fn (?string $state): string => $state === null ? '' : class_basename($state)),
             'subject_id' => TextEntry::make('subject_id'),
