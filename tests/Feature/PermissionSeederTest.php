@@ -2,9 +2,14 @@
 
 declare(strict_types=1);
 
+use Modules\User\Models\Permission;
 use Modules\Warehouse\Database\Seeders\WarehousePermissionSeeder;
 use Modules\Warehouse\Tests\TestCase;
 use PHPUnit\Framework\Assert;
+
+use function Safe\file_get_contents;
+use function Safe\glob;
+use function Safe\preg_match_all;
 
 uses(TestCase::class);
 
@@ -14,8 +19,8 @@ uses(TestCase::class);
  */
 test('the permission seeder covers every permission checked by the policies', function (): void {
     $checked = [];
-    foreach (glob(dirname(__DIR__, 2).'/app/Models/Policies/*.php') ?: [] as $file) {
-        preg_match_all("/hasPermissionTo\\('([^']+)'\\)/", (string) file_get_contents($file), $matches);
+    foreach (glob(dirname(__DIR__, 2).'/app/Models/Policies/*.php') as $file) {
+        preg_match_all("/hasPermissionTo\\('([^']+)'\\)/", file_get_contents($file), $matches);
         $checked = [...$checked, ...$matches[1]];
     }
 
@@ -24,7 +29,7 @@ test('the permission seeder covers every permission checked by the policies', fu
 });
 
 test('the module database seeder calls the permission seeder', function (): void {
-    $source = (string) file_get_contents(dirname(__DIR__, 2).'/database/seeders/WarehouseDatabaseSeeder.php');
+    $source = file_get_contents(dirname(__DIR__, 2).'/database/seeders/WarehouseDatabaseSeeder.php');
 
     Assert::assertStringContainsString('WarehousePermissionSeeder::class', $source);
 });
@@ -34,7 +39,7 @@ test('the seeder creates the permissions and can run twice', function (): void {
     $seeder->run();
     $seeder->run();
 
-    $existing = \Modules\User\Models\Permission::query()
+    $existing = Permission::query()
         ->where('guard_name', 'web')
         ->whereIn('name', WarehousePermissionSeeder::names())
         ->pluck('name')
