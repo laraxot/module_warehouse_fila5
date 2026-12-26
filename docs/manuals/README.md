@@ -1,23 +1,59 @@
 # Manuali Warehouse
 
-Magazzino unico Laraxot: magazzini, aree, posizioni, unità di
-stoccaggio e movimenti immutabili. Interfaccia Filament
-(`WarehouseResource`, `AreaResource`, `LocationResource`,
-`StockUnitResource`, `StockMovementResource`, `WarehouseMapPage`,
-`AreaOccupancyWidget`); nessuna route propria, la scansione codici è
-del modulo Labeling (`/l/{code}`).
+Warehouse è il magazzino unico di Laraxot: risponde a tre domande —
+cosa c'è, quanto ce n'è, dove si trova. Modelli reali: `Warehouse`,
+`Area`, `Location`, `StockUnit`, `StockMovement`. Interfaccia Filament
+dichiarata nel modulo: `WarehouseResource`, `AreaResource`,
+`LocationResource`, `StockUnitResource`, `StockMovementResource`,
+`WarehouseMapPage`, `AreaOccupancyWidget`.
 
-## Tipi di utente che interagiscono davvero
+## Stato: reale e pianificato
+
+- **Reale (verificato)**: migrazione iTER7 di Inventory e degli
+  articoli di Catalog in Warehouse (articoli, ledger append-only,
+  scarico su commessa, kit materiali) e enum `StockMovementKindEnum`
+  in prototipo Laraxot (`HasColor`/`HasIcon`/`HasLabel` + `EnumTrait`,
+  traduzioni it/en) — commit remoti del 23 dicembre 2026, HEAD
+  `2066264` letto il 25 dicembre 2026.
+- **Da decidere**: `module.json` richiede Xot e **Labeling**, ma
+  Labeling non è tra i moduli montati in base_fabrino_fila5. Finché
+  non si decide (montare Labeling o rendere la dipendenza opzionale),
+  etichette e scansione `/l/{code}` in Fabrino non sono promesse.
+- **Non verificato in questa passata**: branch di default del repo
+  (il README dichiara branch di lavoro `dev`) e contenuto remoto
+  oltre HEAD/manuali, per limite di richieste GitHub (429). Da
+  riverificare prima di ogni push.
+
+## Confini (cosa non sta qui)
+
+- **Inventory non esiste come modulo separato**: deve diventare
+  Warehouse. Giacenze, movimenti e conteggi stanno qui, non in un
+  doppione con le stesse anagrafiche.
+- **Catalog si divide**: gli articoli fisici (stock) stanno qui; i
+  listini e i prezzi di vendita stanno in **Billing**. Qui non si
+  vedono prezzi né margini.
+- **Commesse in WorkOrder**: Warehouse dice cosa c'è e dove; lo
+  scarico su una commessa lo registra WorkOrder.
+- **Mezzi in Vehicle**: il furgone come mezzo (targa, documenti,
+  scadenze) è Vehicle; il suo contenuto è una `Location` di
+  Warehouse (deposito mobile). All'utente si mostra una schermata
+  furgone aggregata, ma i dati restano nei due mattoncini.
+- Clienti in **Customer**, personale in **Employee**.
+
+## Chi interagisce davvero
 
 | Tipo | Chi è | Perché |
 |---|---|---|
-| Utente normale | Magazziniere, capo squadra, operaio | Consulta giacenze e posizioni, registra movimenti e scarichi |
-| Admin | Responsabile magazzino della ditta | Crea magazzini, aree e posizioni, corregge con movimenti di rettifica |
-| Superadmin | Gestore della piattaforma/base | Configura modulo, dipendenze e regole di posizionamento |
+| Utente normale | Magazziniere, capo squadra, operaio | Consulta giacenze e posizioni, registra movimenti e scarichi. **Non vede prezzi** |
+| Admin | Responsabile magazzino della ditta | Crea magazzini, aree e posizioni; corregge con movimenti di rettifica |
+| Superadmin | Gestore della piattaforma/base | Monta il modulo, risolve dipendenze e regole di posizionamento |
 
-Nel codice non ci sono Policy dedicate (`app/Policies` assente): la
-separazione dei ruoli dipende dal pannello e dai permessi della base
-(User). I manuali descrivono il confine previsto, da verificare nella
-base che monta il modulo.
+**Chi non interagisce**: il cliente finale non entra in Warehouse —
+riceve comunicazioni da Notify e documenti da Billing, non giacenze.
+Nel codice non risultano Policy dedicate (`app/Policies` assente
+secondo la ricognizione del 23 dicembre): la separazione dei ruoli
+dipende dal pannello e dai permessi della base (modulo User). Questi
+manuali descrivono il confine previsto; va verificato nella base che
+monta il modulo prima di prometterlo a un cliente.
 
 - [user.md](user.md) · [admin.md](admin.md) · [superadmin.md](superadmin.md)

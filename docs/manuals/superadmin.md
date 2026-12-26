@@ -1,33 +1,59 @@
 # Warehouse — manuale superadmin
 
 ## Scopo
-Montare e configurare il modulo nella base: è il magazzino canonico
-Laraxot, Inventory deve diventare Warehouse.
+
+Montare e configurare il modulo nella base ospite. Warehouse è il
+magazzino canonico Laraxot: **Inventory deve diventare Warehouse**,
+mai un secondo modulo con le stesse anagrafiche. Gli articoli fisici
+di Catalog stanno qui; listini e prezzi in Billing.
 
 ## Accesso
+
 Codice e configurazione della base, non interfaccia utente finale.
 
 ## Operazioni (nomi reali)
+
 - `module.json`: provider `WarehouseServiceProvider` e
   `Filament\AdminPanelProvider`, `requires: [Xot, Labeling]`,
-  connessione DB `warehouse`.
-- Estendere le regole di posizionamento (guard) dai moduli di dominio:
-  il contenuto di un'unità è il morph `subject`, Warehouse non conosce
-  il dominio (es. in Roosko `WasteLot`).
-- Verificare che Labeling sia montato: senza, etichette e scansione
-  `/l/{code}` non funzionano.
+  connessione DB `warehouse` da configurare nella base.
+- Estendere le regole di posizionamento (guard in `app/Guards/`,
+  contratti in `app/Contracts/`) dai moduli di dominio: il contenuto
+  di un'unità è il morph `subject`, Warehouse non conosce il dominio
+  (es. in altre basi il lotto rifiuti).
+- Enum di dominio in prototipo Laraxot: `StockMovementKindEnum`
+  implementa `HasColor`, `HasIcon`, `HasLabel` con `EnumTrait`;
+  label/colore/icona nelle traduzioni, mai `match` hardcoded.
+- Verificare che Labeling sia montato se servono etichette e
+  scansione `/l/{code}`.
+
+## Stato e decisioni aperte
+
+- **Errore noto / decisione aperta**: `module.json` richiede
+  `Labeling`, che non è tra i moduli montati in base_fabrino_fila5.
+  Decidere: Labeling entra nella base Fabrino, oppure la dipendenza
+  diventa opzionale (etichette/scansione come funzione aggiuntiva).
+  Finché non è deciso, il bootstrap Fabrino deve dichiararlo e i
+  manuali non promettono la scansione.
+- Branch di lavoro dichiarato `dev`; branch di default del repo non
+  riverificato in questa passata (limite GitHub 429): verificare
+  prima del push di questi manuali.
 
 ## Cosa non può fare
-Inventare un secondo magazzino Inventory; bypassare l'immutabilità dei
-movimenti da interfaccia.
+
+- Inventare un secondo magazzino Inventory o montare un doppione.
+- Bypassare l'immutabilità dei movimenti da interfaccia: eventuali
+  correzioni straordinarie sono operazioni di piattaforma tracciate,
+  non una funzione utente.
 
 ## Errori frequenti
-- **Errore noto**: `module.json` richiede `Labeling`, che non è tra i
-  19 moduli di base_fabrino_fila5. Correzione proposta: decidere se
-  Labeling entra nella base Fabrino o se la dipendenza diventa
-  opzionale per etichette/scansione; finché non è deciso, il bootstrap
-  Fabrino deve dichiararlo.
-- Connessione DB `warehouse` non configurata nella base.
 
-## Screenshot da catturare
-Pannello moduli con Warehouse e Labeling attivi (superadmin).
+- Connessione DB `warehouse` non configurata nella base.
+- Labeling assente: etichette e `/l/{code}` non funzionano.
+- Guard di dominio che importa classi Warehouse al contrario:
+  il dominio estende il guard, Warehouse resta agnostico.
+
+## Screenshot
+
+Da catturare, ruolo superadmin: pannello moduli della base con
+Warehouse (e Labeling, se montato) attivi. Nessuno verificato in
+questa passata; salvarli in `docs/manuals/assets/`.
