@@ -7,6 +7,7 @@ namespace Modules\Warehouse\Models\Policies;
 use Modules\User\Models\Policies\UserBasePolicy;
 use Modules\Warehouse\Models\StockMovement;
 use Modules\Xot\Contracts\UserContract;
+use Modules\Xot\Models\Policies\Concerns\DeniesRestoreAndForceDelete;
 use Modules\Xot\Models\Policies\Concerns\DeniesUndeclaredFilamentAbilities;
 use Modules\Xot\Models\Policies\Concerns\RequiresOperationalPermissions;
 
@@ -16,6 +17,7 @@ use Modules\Xot\Models\Policies\Concerns\RequiresOperationalPermissions;
  */
 class StockMovementPolicy extends UserBasePolicy
 {
+    use DeniesRestoreAndForceDelete;
     use DeniesUndeclaredFilamentAbilities;
     use RequiresOperationalPermissions;
 
