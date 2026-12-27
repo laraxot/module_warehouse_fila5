@@ -10,8 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
-use Modules\Labeling\Contracts\LabelableContract;
-use Modules\Labeling\Models\Traits\HasIdentifiers;
 use Modules\Warehouse\Exceptions\LocationCodeAlreadyUsedException;
 
 /**
@@ -35,9 +33,8 @@ use Modules\Warehouse\Exceptions\LocationCodeAlreadyUsedException;
  * @property-read Area $area
  * @property-read Collection<int, StockUnit> $stockUnits
  */
-class Location extends BaseModel implements LabelableContract
+class Location extends BaseModel
 {
-    use HasIdentifiers;
     use SoftDeletes;
 
     public const string LABEL_PREFIX = 'LOC';

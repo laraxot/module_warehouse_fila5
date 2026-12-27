@@ -13,7 +13,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Illuminate\Database\Eloquent\Builder;
-use Modules\Labeling\Filament\Actions\PrintLabelTableAction;
 use Modules\Warehouse\Actions\GetLocationLoadKgAction;
 use Modules\Warehouse\Models\Location;
 use Modules\Warehouse\Models\StockUnit;
@@ -65,7 +64,6 @@ class LocationsTable extends XotBaseResourceTable
     public function getTableActions(): array
     {
         return [
-            'print_label' => PrintLabelTableAction::make(),
             'edit' => EditAction::make(),
             'delete' => DeleteAction::make(),
         ];

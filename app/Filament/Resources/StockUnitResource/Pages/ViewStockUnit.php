@@ -7,7 +7,6 @@ namespace Modules\Warehouse\Filament\Resources\StockUnitResource\Pages;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
-use Modules\Labeling\Filament\Actions\PrintLabelHeaderAction;
 use Modules\Warehouse\Filament\Actions\AdjustStockUnitWeightHeaderAction;
 use Modules\Warehouse\Filament\Actions\MoveStockUnitHeaderAction;
 use Modules\Warehouse\Filament\Actions\VoidStockUnitHeaderAction;
@@ -25,7 +24,6 @@ class ViewStockUnit extends XotBaseViewRecord
     {
         return [
             ...parent::getHeaderActions(),
-            'print_label' => PrintLabelHeaderAction::make(),
             'move' => MoveStockUnitHeaderAction::make(),
             'adjust_weight' => AdjustStockUnitWeightHeaderAction::make(),
             'void' => VoidStockUnitHeaderAction::make(),

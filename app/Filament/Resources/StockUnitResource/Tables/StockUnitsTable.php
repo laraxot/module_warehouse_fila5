@@ -10,7 +10,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Builder;
-use Modules\Labeling\Filament\Actions\PrintLabelTableAction;
 use Modules\Warehouse\Enums\AreaTypeEnum;
 use Modules\Warehouse\Enums\ContainerTypeEnum;
 use Modules\Warehouse\Enums\StockUnitStatusEnum;

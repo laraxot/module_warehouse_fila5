@@ -13,7 +13,6 @@ use Filament\Tables\Columns\Column;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
-use Modules\Labeling\Filament\Actions\PrintLabelTableAction;
 use Modules\Warehouse\Filament\Resources\LocationResource\Schemas\LocationForm;
 use Modules\Warehouse\Filament\Resources\LocationResource\Tables\LocationsTable;
 use Modules\Warehouse\Models\Location;
@@ -79,7 +78,6 @@ class LocationsRelationManager extends XotBaseRelationManager
     public function getTableActions(): array
     {
         return [
-            'print_label' => PrintLabelTableAction::make(),
             'edit' => EditAction::make(),
             'delete' => DeleteAction::make(),
         ];

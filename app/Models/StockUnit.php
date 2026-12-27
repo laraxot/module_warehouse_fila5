@@ -12,8 +12,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
-use Modules\Labeling\Contracts\LabelableContract;
-use Modules\Labeling\Models\Traits\HasIdentifiers;
 use Modules\Warehouse\Enums\AreaTypeEnum;
 use Modules\Warehouse\Enums\ContainerTypeEnum;
 use Modules\Warehouse\Enums\StockUnitStatusEnum;
@@ -50,9 +48,8 @@ use Modules\Xot\Actions\Cast\SafeStringCastAction;
  * @method static Builder<static> occupying()
  * @method static Builder<static> inAreaType(AreaTypeEnum ...$types)
  */
-class StockUnit extends BaseModel implements LabelableContract
+class StockUnit extends BaseModel
 {
-    use HasIdentifiers;
     use SoftDeletes;
 
     /** @var list<string> */
