@@ -69,13 +69,26 @@ class StockUnitsTable extends XotBaseResourceTable
         ];
     }
 
+    /**
+     * Solo «vedi»: Warehouse non dipende da Labeling (e67fdb7). La riga «print_label» rimasta senza import faceva
+     * fallire l'elenco (classe inesistente nel namespace della tabella); la stampa dalla lista va ricollegata dal
+     * modulo che integra Labeling, con `PrintLabelTableAction::make()->primaryRecordAction()`.
+     */
     public function getTableActions(): array
     {
         return [
             'view' => ViewAction::make(),
-            'print_label' => PrintLabelTableAction::make()
-                ->visible(static fn (StockUnit $record): bool => $record->status->isInStock()),
         ];
+    }
+
+    /**
+     * Sul telefono: codice, stato, posizione e peso netto; contenitore, magazzino e data nel dettaglio.
+     *
+     * @return list<string>
+     */
+    protected function getTableMobileColumns(): array
+    {
+        return ['code', 'status', 'location.code', 'net_weight_kg'];
     }
 
     public function getTableBulkActions(): array
