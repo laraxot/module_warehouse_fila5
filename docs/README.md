@@ -173,6 +173,8 @@ Le Filament actions (`app/Filament/Actions`) chiamano solo le Actions di dominio
 dei bottoni stanno in `lang/{it,en}/stock_unit.php` (`actions.*`), i testi dei modali nel file lang
 della action (`move_stock_unit_header.php`, ...). Enum, pagina e widget hanno il proprio file lang.
 
+- **Ricerca globale (`mod+k`):** unità per codice (stato, posizione, peso netto nei dettagli), posizioni per codice o descrizione (area nei dettagli). Test: `tests/Feature/WarehouseGlobalSearchTest.php`; regole comuni in [Xot](../../Xot/docs/wiki/filament-panel-features.md#ricerca-globale).
+
 ## Adapter gateway
 
 Operazioni per i progetti ospiti, fail-closed, senza prezzi: [`wiki/fabrino-gateway-adapter.md`](wiki/fabrino-gateway-adapter.md).
