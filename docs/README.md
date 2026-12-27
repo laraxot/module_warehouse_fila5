@@ -193,7 +193,7 @@ Storie: [`docs/stories/`](stories/).
 
 Le migrazioni di `stock_units`, `stock_movements` hanno un `down()` che rifiuta il rollback: sono dati legali o di tracciabilità e non si
 cancellano con `migrate:rollback` (audit database R15). Unique e soft delete: decisioni nella story
-[`legal-tables-migrations`](../../Waste/docs/stories/legal-tables-migrations.story.md) del modulo Waste.
+`legal-tables-migrations` (modulo esterno, percorso non in questo repo) del modulo Waste.
 
 ## Permessi
 

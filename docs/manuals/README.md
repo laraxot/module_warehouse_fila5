@@ -60,3 +60,9 @@ manuali descrivono il confine previsto; va verificato nella base che
 monta il modulo prima di prometterlo a un cliente.
 
 - [user.md](user.md) · [admin.md](admin.md) · [superadmin.md](superadmin.md)
+
+## Ospite non loggato e cap docs
+
+- [Ospite non loggato (guest)](guest.md)
+
+Regola: `docs/` max 100 file `.md` ricorsivi e 10 sottocartelle ricorsive; guard `scripts/check-docs-cap.py` da eseguire prima di ogni push che tocca `docs/`.
