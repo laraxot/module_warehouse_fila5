@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Modules\Warehouse\Actions\Gateways;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\Warehouse\Actions\Gateways\Concerns\MapsGatewaySchema;
 use Modules\Warehouse\Models\StockUnit;
+use Modules\Xot\Actions\Gateways\Concerns\ReadsGatewaySchema;
 use Modules\Xot\Actions\Number\FormatNumberAction;
+use Modules\Xot\Datas\GatewayPolicyData;
 
 /**
  * Operazione proprietaria warehouse.missing_materials: magazzino
@@ -16,10 +17,12 @@ use Modules\Xot\Actions\Number\FormatNumberAction;
  * giacenza e' sotto soglia: senza soglia dichiarata [] (sezione
  * nascosta), mai "niente manca" inventato. Il fabbisogno per
  * commessa sta in WorkOrderMaterial (WorkOrder): qui solo stock.
+ * Ruoli riconosciuti: configurazione del progetto (GatewayPolicyData,
+ * `xra.gateway.roles`); senza, nessun ruolo e risposta vuota.
  */
 final class WarehouseMissingMaterialsGatewayAction
 {
-    use MapsGatewaySchema;
+    use ReadsGatewaySchema;
 
     /**
      * @param  array<string, mixed>  $payload
@@ -29,8 +32,8 @@ final class WarehouseMissingMaterialsGatewayAction
     {
         $teamId = $this->payloadInt($payload, 'team_id');
         $userId = $this->payloadInt($payload, 'user_id');
-        // fail-closed prima del database: senza tenant, utente e ruolo non si tocca lo schema
-        if ($teamId === null || $userId === null || $this->canonicalRole($payload['role'] ?? null) === null) {
+        // fail-closed prima del database: senza tenant, utente e ruolo dichiarato dal progetto non si tocca lo schema
+        if ($teamId === null || $userId === null || ! GatewayPolicyData::make()->allowsRole($payload)) {
             return [];
         }
         $columns = $this->stockColumns();

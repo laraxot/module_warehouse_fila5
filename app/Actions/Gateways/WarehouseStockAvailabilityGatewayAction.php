@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Warehouse\Actions\Gateways;
 
-use Modules\Warehouse\Actions\Gateways\Concerns\MapsGatewaySchema;
 use Modules\Warehouse\Models\StockUnit;
+use Modules\Xot\Actions\Gateways\Concerns\ReadsGatewaySchema;
 use Modules\Xot\Actions\Number\FormatNumberAction;
+use Modules\Xot\Datas\GatewayPolicyData;
 
 /**
  * Operazione proprietaria warehouse.stock_availability (AF-4.2/7.5):
@@ -15,10 +16,12 @@ use Modules\Xot\Actions\Number\FormatNumberAction;
  * Ricerca obbligatoria (minimo 2 caratteri): niente elenco intero
  * del magazzino scaricato sul telefono. Colonne non inventate:
  * etichetta e giacenza devono esistere, altrimenti [].
+ * Ruoli e chiavi vietate del payload: configurazione del progetto
+ * (GatewayPolicyData, `xra.gateway`); senza ruoli, risposta vuota.
  */
 final class WarehouseStockAvailabilityGatewayAction
 {
-    use MapsGatewaySchema;
+    use ReadsGatewaySchema;
 
     /**
      * @param  array<string, mixed>  $payload  team_id, user_id, role, query
@@ -50,16 +53,17 @@ final class WarehouseStockAvailabilityGatewayAction
     }
 
     /**
-     * Testo da cercare solo con utente, ruolo, almeno 2 caratteri e nessuna chiave di prezzo nel
-     * payload (fail-closed prima del database).
+     * Testo da cercare solo con utente, ruolo dichiarato dal progetto, almeno 2 caratteri e nessuna
+     * chiave vietata dal progetto nel payload (fail-closed prima del database).
      *
      * @param  array<string, mixed>  $payload
      */
     private function allowedSearch(array $payload): ?string
     {
         $search = $this->payloadString($payload, 'query', 80);
-        if ($this->payloadInt($payload, 'user_id') === null || $this->canonicalRole($payload['role'] ?? null) === null
-            || $search === null || mb_strlen($search) < 2 || $this->hasPriceKeys($payload)) {
+        $policy = GatewayPolicyData::make();
+        if ($this->payloadInt($payload, 'user_id') === null || ! $policy->allowsRole($payload)
+            || $search === null || mb_strlen($search) < 2 || $policy->hasForbiddenKeys($payload)) {
             return null;
         }
 

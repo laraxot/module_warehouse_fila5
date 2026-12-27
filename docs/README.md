@@ -173,6 +173,11 @@ Le Filament actions (`app/Filament/Actions`) chiamano solo le Actions di dominio
 dei bottoni stanno in `lang/{it,en}/stock_unit.php` (`actions.*`), i testi dei modali nel file lang
 della action (`move_stock_unit_header.php`, ...). Enum, pagina e widget hanno il proprio file lang.
 
+## Adapter gateway
+
+Operazioni per i progetti ospiti, fail-closed, senza prezzi: [`wiki/fabrino-gateway-adapter.md`](wiki/fabrino-gateway-adapter.md).
+Ruoli e chiavi vietate li dichiara il progetto (`xra.gateway`, vedi `Modules/Xot/docs/wiki/gateway-adapters.md`).
+
 ## Dati demo
 
 `WarehouseDatabaseSeeder`: magazzino `DEMO` 80 × 50 m con le aree `IN` (ricevimento), `QU` (quarantena),
