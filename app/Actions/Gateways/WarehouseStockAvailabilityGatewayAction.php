@@ -6,6 +6,7 @@ namespace Modules\Warehouse\Actions\Gateways;
 
 use Modules\Warehouse\Actions\Gateways\Concerns\MapsGatewaySchema;
 use Modules\Warehouse\Models\StockUnit;
+use Modules\Xot\Actions\Number\FormatNumberAction;
 
 /**
  * Operazione proprietaria warehouse.stock_availability (AF-4.2/7.5):
@@ -26,40 +27,73 @@ final class WarehouseStockAvailabilityGatewayAction
     public function execute(array $payload): array
     {
         $teamId = $this->payloadInt($payload, 'team_id');
-        $userId = $this->payloadInt($payload, 'user_id');
-        $role = $this->canonicalRole($payload['role'] ?? null);
-        $search = $this->payloadString($payload, 'query', 80);
-        if ($teamId === null || $userId === null || $role === null
-            || $search === null || mb_strlen($search) < 2 || $this->hasPriceKeys($payload)) {
+        $search = $this->allowedSearch($payload);
+        $columns = $teamId === null || $search === null ? null : $this->stockColumns();
+        if ($teamId === null || $search === null || $columns === null) {
             return [];
         }
-        if (! class_exists(StockUnit::class)) {
-            return [];
-        }
-        $labelColumn = $this->column(StockUnit::class, ['name', 'label', 'article_name', 'sku', 'code']);
-        $quantityColumn = $this->column(StockUnit::class, ['quantity', 'on_hand', 'available_quantity', 'stock_quantity']);
-        if ($labelColumn === null || $quantityColumn === null) {
-            return [];
-        }
+        [$labelColumn, $quantityColumn] = $columns;
         $query = StockUnit::query()->where($labelColumn, 'like', '%'.addcslashes($search, '%_\\').'%');
         if (! $this->scopeTenant($query, StockUnit::class, $teamId)) {
             return [];
         }
         $items = [];
         foreach ($query->orderBy($labelColumn)->limit(50)->get() as $unit) {
-            $label = $this->stringAttribute($unit, [$labelColumn]);
-            $quantity = $unit->getAttribute($quantityColumn);
-            if ($label === null || ! is_numeric($quantity)) {
+            $item = $this->item($unit, $labelColumn, $quantityColumn);
+            if ($item === null) {
                 return [];
             }
-            $items[] = [
-                'label' => $label,
-                'quantity_label' => rtrim(rtrim(number_format((float) $quantity, 2, ',', ''), '0'), ','),
-                'in_stock' => (float) $quantity > 0,
-                'location_label' => $this->stringAttribute($unit, ['location_name', 'location_label']),
-            ];
+            $items[] = $item;
         }
 
         return ['team_id' => $teamId, 'items' => $items];
+    }
+
+    /**
+     * Testo da cercare solo con utente, ruolo, almeno 2 caratteri e nessuna chiave di prezzo nel
+     * payload (fail-closed prima del database).
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function allowedSearch(array $payload): ?string
+    {
+        $search = $this->payloadString($payload, 'query', 80);
+        if ($this->payloadInt($payload, 'user_id') === null || $this->canonicalRole($payload['role'] ?? null) === null
+            || $search === null || mb_strlen($search) < 2 || $this->hasPriceKeys($payload)) {
+            return null;
+        }
+
+        return $search;
+    }
+
+    /** @return array{0: string, 1: string}|null colonne reali di etichetta e giacenza */
+    private function stockColumns(): ?array
+    {
+        $label = $this->column(StockUnit::class, ['name', 'label', 'article_name', 'sku', 'code']);
+        $quantity = $this->column(StockUnit::class, ['quantity', 'on_hand', 'available_quantity', 'stock_quantity']);
+
+        return $label === null || $quantity === null ? null : [$label, $quantity];
+    }
+
+    /**
+     * Riga senza prezzi; null se etichetta o giacenza non sono leggibili (allora tutta la risposta e'
+     * vuota, mai dati a meta').
+     *
+     * @return array{label: string, quantity_label: string, in_stock: bool, location_label: ?string}|null
+     */
+    private function item(StockUnit $unit, string $labelColumn, string $quantityColumn): ?array
+    {
+        $label = $this->stringAttribute($unit, [$labelColumn]);
+        $quantity = $unit->getAttribute($quantityColumn);
+        if ($label === null || ! is_numeric($quantity)) {
+            return null;
+        }
+
+        return [
+            'label' => $label,
+            'quantity_label' => app(FormatNumberAction::class)->execute($quantity, 2),
+            'in_stock' => (float) $quantity > 0,
+            'location_label' => $this->stringAttribute($unit, ['location_name', 'location_label']),
+        ];
     }
 }
