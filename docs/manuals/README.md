@@ -66,3 +66,16 @@ monta il modulo prima di prometterlo a un cliente.
 - [Ospite non loggato (guest)](guest.md)
 
 Regola: `docs/` max 100 file `.md` ricorsivi e 10 sottocartelle ricorsive; guard `scripts/check-docs-cap.py` da eseguire prima di ogni push che tocca `docs/`.
+
+## Prototipo manuals (28/12/2026)
+
+File minimi obbligatori in `docs/manuals/`: `README.md` (indice),
+`guest.md`, `user.md`, `admin.md`, `superadmin.md`,
+`assets/README.md` (indice catture: reali esistenti citati + capture
+list mancanti esatta). `commercialista.md` solo dove il ruolo è reale
+(base e modulo Fabrino: `accountant_readonly`). Pagine argomento extra
+solo se già reali in repo, linkate da questo indice, mai duplicati
+`manuale-utente.md`/`user-manual.md`. Cap: `docs/` max 100 `.md`
+ricorsivi e 10 sottocartelle ricorsive, guard
+`scripts/check-docs-cap.sh`. Screenshot solo reali (app accesa, seed
+sintetico dichiarato), nessun mockup presentato come reale.
