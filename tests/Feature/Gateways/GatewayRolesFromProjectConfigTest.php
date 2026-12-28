@@ -34,7 +34,9 @@ const PROJECT_GATEWAY_CONFIG = [
 beforeEach(function (): void {
     $connection = (new StockUnit)->getConnectionName();
     Schema::connection($connection)->table('stock_units', function (Blueprint $table): void {
-        $table->unsignedBigInteger('team_id')->nullable();
+        if (! Schema::connection((new StockUnit)->getConnectionName())->hasColumn('stock_units', 'team_id')) {
+            $table->unsignedBigInteger('team_id')->nullable();
+        }
         $table->decimal('quantity', 14, 3)->nullable();
         $table->decimal('min_quantity', 14, 3)->nullable();
     });

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Modules\Warehouse\Enums\StockUnitStatusEnum;
 use Modules\Warehouse\Filament\Resources\LocationResource;
@@ -10,6 +11,7 @@ use Modules\Warehouse\Models\Location;
 use Modules\Warehouse\Models\StockUnit;
 use Modules\Warehouse\Tests\TestCase;
 use Modules\Xot\Tests\Support\GlobalSearchProbe;
+use Modules\Xot\Tests\Support\GlobalSearchProbeUser;
 
 uses(TestCase::class);
 
@@ -20,6 +22,8 @@ uses(TestCase::class);
 
 beforeEach(function (): void {
     app()->setLocale('it');
+    // Le unita' nascono nella ditta di chi le crea: chi cerca deve essere della stessa.
+    Auth::setUser(new GlobalSearchProbeUser(['id' => 1, 'current_team_id' => 1]));
 });
 
 it('finds a stock unit by code, with status, location and net weight', function (): void {

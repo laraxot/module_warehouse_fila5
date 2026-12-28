@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 use Illuminate\Foundation\Auth\Access\Authorizable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Mockery\MockInterface;
 use Modules\Warehouse\Actions\CreateStockUnitAction;
 use Modules\Warehouse\Datas\StockUnitData;
 use Modules\Warehouse\Enums\ContainerTypeEnum;
@@ -35,7 +36,7 @@ uses(TestCase::class);
  */
 function warehouseActingWith(array $abilities): void
 {
-    Auth::setUser(new class(['id' => 1]) extends GenericUser implements AuthorizableContract
+    Auth::setUser(new class(['id' => 1, 'current_team_id' => 1]) extends GenericUser implements AuthorizableContract
     {
         use Authorizable;
     });
@@ -84,7 +85,7 @@ test('map page and occupancy widget open with viewAny', function (): void {
 });
 
 test('every policy denies the Filament abilities it does not declare', function (string $policy): void {
-    /** @var UserContract&Mockery\MockInterface $user */
+    /** @var UserContract&MockInterface $user */
     $user = Mockery::mock(UserContract::class);
     $instance = new $policy;
     if (! method_exists($instance, 'deleteAny') || ! method_exists($instance, 'forceDeleteAny') || ! method_exists($instance, 'restoreAny') || ! method_exists($instance, 'reorder')) {
@@ -103,7 +104,7 @@ test('every policy denies the Filament abilities it does not declare', function 
 ]);
 
 test('the stock unit abilities check dedicated permissions', function (): void {
-    /** @var UserContract&Mockery\MockInterface $user */
+    /** @var UserContract&MockInterface $user */
     $user = Mockery::mock(UserContract::class);
     $user->shouldReceive('hasPermissionTo')->with('stock_unit.move')->andReturn(true);
     $user->shouldReceive('hasPermissionTo')->with('stock_unit.adjustWeight')->andReturn(false);
