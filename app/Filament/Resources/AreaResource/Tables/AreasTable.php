@@ -8,17 +8,17 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ColorColumn;
 use Filament\Tables\Columns\Column;
-use Filament\Tables\Table;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Warehouse\Actions\GetAreaOccupancyAction;
 use Modules\Warehouse\Enums\AreaTypeEnum;
 use Modules\Warehouse\Models\Area;
-use Modules\Xot\Filament\Resources\Tables\XotBaseResourceTable;
 use Modules\Xot\Actions\Number\FormatNumberAction;
+use Modules\Xot\Filament\Resources\Tables\XotBaseResourceTable;
 
 class AreasTable extends XotBaseResourceTable
 {
@@ -50,7 +50,7 @@ class AreasTable extends XotBaseResourceTable
                 ->badge()
                 ->color(static fn (Area $record): string => app(GetAreaOccupancyAction::class)->execute($record)->level()->getColor()),
             'locations_count' => TextColumn::make('locations_count')->counts('locations')->toggleable(),
-            'color' => ColorColumn::make('color')->toggleable(),
+            'color' => ColorColumn::make('color')->toggleable()->disabledClick(),
             'is_active' => IconColumn::make('is_active')->boolean(),
         ];
     }
