@@ -17,7 +17,7 @@ return [
         'code' => 'Codice',
         'name' => 'Nome',
         'unit' => 'Unita',
-        'quantity' => 'Quantita',
+        'quantity' => 'Quantità',
         'cost' => 'Costo',
     ],
 ];

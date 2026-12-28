@@ -23,7 +23,7 @@ class WarehouseForm extends XotBaseResourceForm
             'code' => TextInput::make('code')
                 ->required()
                 ->maxLength(32)
-                ->unique(ignoreRecord: true),
+                ->scopedUnique(ignoreRecord: true),
             'name' => TextInput::make('name')
                 ->required()
                 ->maxLength(255),

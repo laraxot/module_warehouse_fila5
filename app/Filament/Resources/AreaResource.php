@@ -15,6 +15,8 @@ class AreaResource extends XotBaseResource
 {
     protected static ?string $model = Area::class;
 
+    protected static ?string $recordTitleAttribute = 'name';
+
     #[\Override]
     public static function getRelations(): array
     {

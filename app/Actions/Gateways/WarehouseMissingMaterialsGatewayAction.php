@@ -31,7 +31,7 @@ final class WarehouseMissingMaterialsGatewayAction
     public function execute(array $payload): array
     {
         $teamId = $this->payloadInt($payload, 'team_id');
-        $userId = $this->payloadInt($payload, 'user_id');
+        $userId = $this->payloadUserId($payload);
         // fail-closed prima del database: senza tenant, utente e ruolo dichiarato dal progetto non si tocca lo schema
         if ($teamId === null || $userId === null || ! GatewayPolicyData::make()->allowsRole($payload)) {
             return [];

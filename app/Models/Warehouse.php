@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Modules\Media\Models\Concerns\InteractsWithMediaByStringKey;
 use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
  * Magazzino fisico con planimetria opzionale (media collection `map`).
@@ -31,7 +31,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  */
 class Warehouse extends BaseModel implements HasMedia
 {
-    use InteractsWithMedia;
+    use InteractsWithMediaByStringKey;
     use SoftDeletes;
 
     public const string MAP_COLLECTION = 'map';

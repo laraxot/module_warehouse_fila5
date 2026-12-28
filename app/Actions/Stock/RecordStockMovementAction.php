@@ -28,7 +28,7 @@ final class RecordStockMovementAction
         ?int $toLocationId = null,
         ?int $vehicleId = null,
         ?int $workOrderId = null,
-        ?int $createdByUserId = null,
+        ?string $createdByUserId = null,
         ?string $note = null,
     ): StockLedgerEntry {
         if ($kind !== StockMovementKindEnum::Adjustment && $quantity <= 0) {
@@ -65,7 +65,7 @@ final class RecordStockMovementAction
         int $workOrderId,
         ?int $fromLocationId = null,
         ?int $vehicleId = null,
-        ?int $createdByUserId = null,
+        ?string $createdByUserId = null,
     ): StockLedgerEntry {
         return $this->execute(
             articleId: $articleId,

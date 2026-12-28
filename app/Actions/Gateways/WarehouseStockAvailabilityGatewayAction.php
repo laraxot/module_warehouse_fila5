@@ -62,7 +62,7 @@ final class WarehouseStockAvailabilityGatewayAction
     {
         $search = $this->payloadString($payload, 'query', 80);
         $policy = GatewayPolicyData::make();
-        if ($this->payloadInt($payload, 'user_id') === null || ! $policy->allowsRole($payload)
+        if ($this->payloadUserId($payload) === null || ! $policy->allowsRole($payload)
             || $search === null || mb_strlen($search) < 2 || $policy->hasForbiddenKeys($payload)) {
             return null;
         }

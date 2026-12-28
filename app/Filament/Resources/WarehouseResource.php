@@ -15,6 +15,8 @@ class WarehouseResource extends XotBaseResource
 {
     protected static ?string $model = Warehouse::class;
 
+    protected static ?string $recordTitleAttribute = 'name';
+
     #[\Override]
     public static function getRelations(): array
     {

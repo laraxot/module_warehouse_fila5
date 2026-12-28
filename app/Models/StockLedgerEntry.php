@@ -30,7 +30,7 @@ use Modules\Warehouse\Enums\StockMovementKindEnum;
  * @property int|null $to_location_id
  * @property int|null $vehicle_id
  * @property int|null $work_order_id
- * @property int|null $created_by_user_id
+ * @property string|null $created_by_user_id
  * @property CarbonInterface $occurred_at
  * @property string|null $note
  */
