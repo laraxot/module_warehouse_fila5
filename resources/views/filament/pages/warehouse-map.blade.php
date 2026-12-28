@@ -61,7 +61,7 @@
                 class="wh-map-svg"
                 viewBox="{{ $map->viewBox() }}"
                 preserveAspectRatio="xMidYMid meet"
-                role="img"
+                role="group"
                 aria-label="{{ __('warehouse::warehouse_map.svg.aria_label') }}"
             >
                 @if ($map->backgroundUrl !== null)
